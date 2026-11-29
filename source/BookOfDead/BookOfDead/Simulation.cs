@@ -94,7 +94,7 @@ namespace DevilWest
         private static Barrier _barrier2 = new Barrier(Simulation.ThreadsNumber);
         private static int _temp = 0;
         private static Stopwatch _stopWatchInterval = new Stopwatch();
-        public Symbol InnerSymbolAtCurrentSpin = default;
+        // public Symbol InnerSymbolAtCurrentSpin = default;
 
         public SlotSimulation()
         {
@@ -528,8 +528,8 @@ namespace DevilWest
             CurrentBGReels = BGReelsSets[0];
             GenerateNewMatrix(CurrentBGReels);
             RealizeMultiplierMatrix();
-            SetInnersSymbolsDuringBG();
-            RealizeInnerSymbols();
+            // SetInnersSymbolsDuringBG();
+            // RealizeInnerSymbols();
             scattersAmount = GetSymbolCountFromMatrix(Tomb);
             symbolsWins = PaylinesCounter.GetPaylinesWins(Matrix, MultiplierMatrix);
             if (symbolsWins < MAXWIN)
@@ -586,8 +586,8 @@ namespace DevilWest
             CurrentBGReels = BGReelsSets[0];
             GenerateNewMatrix(CurrentBGReels);
             RealizeMultiplierMatrix();
-            SetInnersSymbolsDuringBG();
-            RealizeInnerSymbols();
+            // SetInnersSymbolsDuringBG();
+            // RealizeInnerSymbols();
             ShowMatrix(Matrix);
             symbolsWins = PaylinesCounter.GetPaylinesWinsWithShowingDetails(Matrix, MultiplierMatrix);
             scattersAmount = GetSymbolCountFromMatrix(Tomb);
@@ -713,23 +713,23 @@ namespace DevilWest
             }
         }
 
-        public void SetInnersSymbolsDuringBG()
-        {
-            InnerSymbolAtCurrentSpin = TableWeightsSelector.GetRandomObjectFromTableWithWeights(InnerReelSetsBG[CurrentBGReels], Rand);
-        }
+        //public void SetInnersSymbolsDuringBG()
+        //{
+        //    InnerSymbolAtCurrentSpin = TableWeightsSelector.GetRandomObjectFromTableWithWeights(InnerReelSetsBG[CurrentBGReels], Rand);
+        //}
 
-        public void RealizeInnerSymbols()
-        {
-            for (int i = 0; i < SlotWidth; i++)
-            {
-                for (int j = 0; j < SlotHeight; j++)
-                {
-                    if (Matrix[j, i] == Inner)
-                    {
-                        Matrix[j, i] = InnerSymbolAtCurrentSpin;
-                    }
-                }
-            }
-        }
+        //public void RealizeInnerSymbols()
+        //{
+        //    for (int i = 0; i < SlotWidth; i++)
+        //    {
+        //        for (int j = 0; j < SlotHeight; j++)
+        //        {
+        //            if (Matrix[j, i] == Inner)
+        //            {
+        //                Matrix[j, i] = InnerSymbolAtCurrentSpin;
+        //            }
+        //        }
+        //    }
+        //}
     }
 }

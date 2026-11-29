@@ -22,7 +22,7 @@ namespace DevilWest
     {
         public static double CostToPlay = 10;
         public const int SlotWidth = 5;
-        public const int SlotHeight = 4;
+        public const int SlotHeight = 3;
         public const int MAXWIN = 1000000;
         public static int Config = 1;
 
@@ -37,7 +37,7 @@ namespace DevilWest
         public static Dictionary<int, int> FSMultipliersTable = new Dictionary<int, int>(); // таблица множителей фриспинов: множитель -> вес (лист "FS Multipliers")
         public static Dictionary<Dictionary<int, List<Symbol>>, int> FSReelsWeights = new Dictionary<Dictionary<int, List<Symbol>>, int>();
         // public static Dictionary<Dictionary<int, List<Symbol>>, int> BGReelsWeights = new Dictionary<Dictionary<int, List<Symbol>>, int>();
-        public static Dictionary<Dictionary<int, List<Symbol>>, Dictionary<Symbol, int>> InnerReelSetsBG = new Dictionary<Dictionary<int, List<Symbol>>, Dictionary<Symbol, int>>();
+        // public static Dictionary<Dictionary<int, List<Symbol>>, Dictionary<Symbol, int>> InnerReelSetsBG =new Dictionary<Dictionary<int, List<Symbol>>, Dictionary<Symbol, int>>();
         public static Dictionary<Dictionary<int, List<Symbol>>, Dictionary<Symbol, int>> InnerReelSetsFS = new Dictionary<Dictionary<int, List<Symbol>>, Dictionary<Symbol, int>>();
         public static Dictionary<int, int> AdditionalFSAmountsTable = new Dictionary<int, int>();
         public static Dictionary<int, int> StartFreeSpinsAmount = new Dictionary<int, int>();
@@ -62,7 +62,7 @@ namespace DevilWest
                     for (int i = 0; i < BGReelsSets.Count; i++)
                     {
                         ImportReelsFromSheetTo(workbook.Worksheets[$"Base Game Reels {i + 1}"], BGReelsSets[i]);
-                        ImportInnerSymbolsOfReelSetBG(workbook.Worksheets[$"Base Game Reels {i + 1}"], BGReelsSets[i]);
+                        // ImportInnerSymbolsOfReelSetBG(workbook.Worksheets[$"Base Game Reels {i + 1}"], BGReelsSets[i]);
                     }
                     ImportFreeSpinsWeights(workbook.Worksheets["Weights of FS Reels"]);
                     for (int i = 0; i < FSReelsWeights.Count; i++)
@@ -185,23 +185,23 @@ namespace DevilWest
             }
         }
 
-        private static void ImportInnerSymbolsOfReelSetBG(ExcelWorksheet worksheet, Dictionary<int, List<Symbol>> reelSet)
-        {
-            if (InnerReelSetsBG.ContainsKey(reelSet) == false)
-                InnerReelSetsBG.Add(reelSet, new Dictionary<Symbol, int>());
-            for (int i = 4; worksheet.Cells[$"H{i}"].Value != null; i++)
-            {
-                Symbol symbolToAdd = ConvertCellToSymbol(worksheet.Cells[$"H{i}"].Value);
-                if (InnerReelSetsBG[reelSet].ContainsKey(symbolToAdd) == false)
-                {
-                    InnerReelSetsBG[reelSet].Add(symbolToAdd, 1);
-                }
-                else
-                {
-                    InnerReelSetsBG[reelSet][symbolToAdd]++;
-                }
-            }
-        }
+        //private static void ImportInnerSymbolsOfReelSetBG(ExcelWorksheet worksheet, Dictionary<int, List<Symbol>> reelSet)
+        //{
+        //    if (InnerReelSetsBG.ContainsKey(reelSet) == false)
+        //        InnerReelSetsBG.Add(reelSet, new Dictionary<Symbol, int>());
+        //    for (int i = 4; worksheet.Cells[$"H{i}"].Value != null; i++)
+        //    {
+        //        Symbol symbolToAdd = ConvertCellToSymbol(worksheet.Cells[$"H{i}"].Value);
+        //        if (InnerReelSetsBG[reelSet].ContainsKey(symbolToAdd) == false)
+        //        {
+        //            InnerReelSetsBG[reelSet].Add(symbolToAdd, 1);
+        //        }
+        //        else
+        //        {
+        //            InnerReelSetsBG[reelSet][symbolToAdd]++;
+        //        }
+        //    }
+        //}
 
         private static void ImportInnerSymbolsOfReelSetFS(ExcelWorksheet worksheet, Dictionary<int, List<Symbol>> reelSet)
         {

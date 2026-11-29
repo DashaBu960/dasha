@@ -25,7 +25,7 @@ namespace DevilWest
             {
                 substituteSymbolAmount = 0;
                 symbolWin = 0;
-                winSymbol = matrix[payline[0], 0];
+                winSymbol = GetWinSymbolOfPayline(payline, matrix);
                 if (winSymbol != Tomb)
                     symbolWin = GetSymbolWin(payline, matrix, winSymbol, out substituteSymbolAmount);
                 if (symbolWin != 0)
@@ -48,7 +48,7 @@ namespace DevilWest
             {
                 substituteSymbolAmount = 0;
                 symbolWin = 0;
-                winSymbol = matrix[payline[0], 0];
+                winSymbol = GetWinSymbolOfPayline(payline, matrix);
                 if (winSymbol != Tomb)
                     symbolWin = GetSymbolWin(payline, matrix, winSymbol, out substituteSymbolAmount);
                 if (symbolWin != 0)
@@ -62,6 +62,32 @@ namespace DevilWest
             }
             Console.WriteLine($"Total Win = {paylinesTotalWin}");
             return paylinesTotalWin;
+        }
+
+        // Определяет выигрышный символ линии. Если линия начинается с обычного символа, берётся он.
+        // Если линия начинается с Tomb (вайлд), Tomb может заменить любой символ,
+        // поэтому перебираются все символы из пейтейбла и берётся тот, что даёт наибольшую выплату
+        // (на линии платится только наибольший выигрыш). Если ни один символ не платит, возвращается Tomb.
+        private Symbol GetWinSymbolOfPayline(List<int> payline, Symbol[,] matrix)
+        {
+            Symbol firstSymbol = matrix[payline[0], 0];
+            if (firstSymbol != Tomb)
+                return firstSymbol;
+
+            Symbol bestSymbol = Tomb;
+            int bestWin = 0;
+            foreach (Symbol candidate in PayTable.Keys)
+            {
+                if (candidate == Tomb)
+                    continue;
+                int win = GetSymbolWin(payline, matrix, candidate, out int amount);
+                if (win > bestWin)
+                {
+                    bestWin = win;
+                    bestSymbol = candidate;
+                }
+            }
+            return bestSymbol;
         }
 
         private int GetSymbolWin(List<int> payline, Symbol[,] matrix, Symbol symbol, out int symbolAmount)

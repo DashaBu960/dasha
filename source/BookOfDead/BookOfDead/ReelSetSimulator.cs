@@ -28,7 +28,7 @@ namespace DevilWest  // Пространство имён проекта
         private static Barrier _barrier2 = new Barrier(Simulation.ThreadsNumber);  // Барьер 2: вторая точка синхронизации потоков
         private static int _temp = 0;  // Общий счётчик-временная переменная для всех потоков
         private static Stopwatch _stopWatchInterval = new Stopwatch();  // Общий секундомер для замера интервалов между выводами статистики
-        public Symbol InnerSymbolAtCurrentSpin = default;  // Символ, в который превращается Inner на текущем спине
+        // public Symbol InnerSymbolAtCurrentSpin = default;  // Символ, в который превращается Inner на текущем спине
         private static string _namesOfDoneReelSets = "";  // Имена уже просчитанных наборов барабанов (общая строка для всех потоков)
 
         public ReelSetSimulator()
@@ -268,8 +268,8 @@ namespace DevilWest  // Пространство имён проекта
             CurrentBGReels = reelSet;
             GenerateNewMatrix(CurrentBGReels);
             //RealizeMultiplierMatrix();
-            SetInnersSymbolsDuringBG();
-            RealizeInnerSymbols();
+            // SetInnersSymbolsDuringBG();
+            // RealizeInnerSymbols();
             scattersAmount = GetSymbolCountFromMatrix(Tomb);
             symbolsWins = PaylinesCounter.GetPaylinesWins(Matrix, MultiplierMatrix);
             if (symbolsWins < MAXWIN)
@@ -314,8 +314,8 @@ namespace DevilWest  // Пространство имён проекта
             CurrentBGReels = BGReelsSets[0];
             GenerateNewMatrix(CurrentBGReels);
             RealizeMultiplierMatrix();
-            SetInnersSymbolsDuringBG();
-            RealizeInnerSymbols();
+            // SetInnersSymbolsDuringBG();
+            // RealizeInnerSymbols();
             ShowMatrix(Matrix);
             symbolsWins = PaylinesCounter.GetPaylinesWinsWithShowingDetails(Matrix, MultiplierMatrix);
             scattersAmount = GetSymbolCountFromMatrix(Tomb);
@@ -441,23 +441,23 @@ namespace DevilWest  // Пространство имён проекта
             }
         }
 
-        public void SetInnersSymbolsDuringBG()
-        {
-            InnerSymbolAtCurrentSpin = TableWeightsSelector.GetRandomObjectFromTableWithWeights(InnerReelSetsBG[CurrentBGReels], Rand);
-        }
+        //public void SetInnersSymbolsDuringBG()
+        //{
+        //    InnerSymbolAtCurrentSpin = TableWeightsSelector.GetRandomObjectFromTableWithWeights(InnerReelSetsBG[CurrentBGReels], Rand);
+        //}
 
-        public void RealizeInnerSymbols()
-        {
-            for (int i = 0; i < SlotWidth; i++)
-            {
-                for (int j = 0; j < SlotHeight; j++)
-                {
-                    if (Matrix[j, i] == Inner)
-                    {
-                        Matrix[j, i] = InnerSymbolAtCurrentSpin;
-                    }
-                }
-            }
-        }
+        //public void RealizeInnerSymbols()
+        //{
+        //    for (int i = 0; i < SlotWidth; i++)
+        //    {
+        //        for (int j = 0; j < SlotHeight; j++)
+        //        {
+        //            if (Matrix[j, i] == Inner)
+        //            {
+        //                Matrix[j, i] = InnerSymbolAtCurrentSpin;
+        //            }
+        //        }
+        //    }
+        //}
     }
 }
