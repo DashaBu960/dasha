@@ -19,7 +19,7 @@ namespace DevilWest
         public PaylinesCounter PaylinesCounter = new PaylinesCounter();
         public ThreadLocal<Random> Rand = new ThreadLocal<Random>(() => new Random(Guid.NewGuid().GetHashCode()));
         public List<int> StopPositions = new List<int> { 0, 0, 0, 0, 0, 0 };
-        public Symbol InnerSymbolAtCurrentSpin = default;
+        // public Symbol InnerSymbolAtCurrentSpin = default;
 
         private Symbol[,] _matrix = new Symbol[SlotHeight, SlotWidth];
         private int[,] _multiplierMatrix = new int[SlotHeight, SlotWidth];
@@ -70,6 +70,8 @@ namespace DevilWest
                 totalWin = MAXWIN;
             }
             AddWinTo(GetSymbolCountFromMatrix(Tomb), WildsAmountInTheEndOfFSRound);
+            // статистика: выигрыш раунда по выбранному расширяющемуся символу
+            AddFSRoundWinForChosenSymbol(_activatedSymbol, totalWin);
         }
 
 
@@ -121,8 +123,8 @@ namespace DevilWest
             win = 0;
             ChooseCurrentFSReelSet();
             GenerateNewMatrix(CurrentFSReels);
-            SetInnersSymbolsDuringFS();
-            RealizeInnerSymbols();
+            // SetInnersSymbolsDuringFS();
+            // RealizeInnerSymbols();
           //  RealizeMultiplierMatrix();
             TryRetrigger();
             int paylinesWin = PaylinesCounter.GetPaylinesWins(_matrix, _multiplierMatrix);
@@ -130,7 +132,7 @@ namespace DevilWest
             // int fsMultiplier = TableWeightsSelector.GetRandomObjectFromTableWithWeights(FSMultipliersTable, Rand);
             // win = paylinesWin * fsMultiplier;
             // выигрыш расширяющегося символа (платит по всем линиям, барабаны не обязаны стоять рядом)
-            int expandingSymbolWin = GetExpandingSymbolWin();
+            int expandingSymbolWin = GetExpandingSymbolWin(true);
             // выплата за скаттеры (Tomb) во фриспинах
             int scatterWin = GetScatterWin();
             // итоговый выигрыш спина = линии + расширяющийся символ + скаттеры
@@ -163,7 +165,7 @@ namespace DevilWest
         // Расширяющийся символ: считаем барабаны, на которых он выпал. Если их достаточно для выигрыша
         // (выплата в пейтейбле для такого количества больше нуля), символ расширяется на эти барабаны
         // и платит по всем линиям: PayTable[символ][число барабанов - 1] * количество линий.
-        private int GetExpandingSymbolWin()
+        private int GetExpandingSymbolWin(bool recordStats)
         {
             int reelsWithSymbol = 0;
             for (int i = 0; i < SlotWidth; i++)
@@ -179,7 +181,11 @@ namespace DevilWest
             }
             if (reelsWithSymbol == 0)
                 return 0;
-            return PayTable[_activatedSymbol][reelsWithSymbol - 1] * Paylines.Count;
+            int expandingWin = PayTable[_activatedSymbol][reelsWithSymbol - 1] * Paylines.Count;
+            // статистика для таблицы RTP расширяющихся символов (в режиме с выводом деталей не пишем)
+            if (recordStats && expandingWin > 0)
+                AddExpandingSymbolWin(_activatedSymbol, reelsWithSymbol, expandingWin);
+            return expandingWin;
         }
 
         private void MakeASpinWithShowingDetails(out int win)
@@ -187,8 +193,8 @@ namespace DevilWest
             win = 0;
             ChooseCurrentFSReelSet();
             GenerateNewMatrix(CurrentFSReels);
-            SetInnersSymbolsDuringFS();
-            RealizeInnerSymbols();
+            // SetInnersSymbolsDuringFS();
+            // RealizeInnerSymbols();
             RealizeMultiplierMatrix();
             ShowMatrix(_matrix);
             if (TryRetrigger())
@@ -203,7 +209,7 @@ namespace DevilWest
             // множитель фриспина отключён (был в прошлой игре)
             // int fsMultiplier = TableWeightsSelector.GetRandomObjectFromTableWithWeights(FSMultipliersTable, Rand);
             // Console.WriteLine($"FS multiplier = {fsMultiplier}");
-            int expandingSymbolWin = GetExpandingSymbolWin();
+            int expandingSymbolWin = GetExpandingSymbolWin(false);
             Console.WriteLine($"Expanding symbol {_activatedSymbol}, expanding win = {expandingSymbolWin}");
             int scatterWin = GetScatterWin();
             Console.WriteLine($"Scatter win = {scatterWin}");
@@ -213,24 +219,24 @@ namespace DevilWest
             ClearMultiplierMatrixOutOfSymbolsMulties();
         }
 
-        public void SetInnersSymbolsDuringFS()
-        {
-            InnerSymbolAtCurrentSpin = TableWeightsSelector.GetRandomObjectFromTableWithWeights(InnerReelSetsFS[CurrentFSReels], Rand);
-        }
+        //public void SetInnersSymbolsDuringFS()
+        //{
+        //    InnerSymbolAtCurrentSpin = TableWeightsSelector.GetRandomObjectFromTableWithWeights(InnerReelSetsFS[CurrentFSReels], Rand);
+        //}
 
-        public void RealizeInnerSymbols()
-        {
-            for (int i = 0; i < SlotWidth; i++)
-            {
-                for (int j = 0; j < SlotHeight; j++)
-                {
-                    if (_matrix[j, i] == Inner)
-                    {
-                        _matrix[j, i] = InnerSymbolAtCurrentSpin;
-                    }
-                }
-            }
-        }
+        //public void RealizeInnerSymbols()
+        //{
+        //    for (int i = 0; i < SlotWidth; i++)
+        //    {
+        //        for (int j = 0; j < SlotHeight; j++)
+        //        {
+        //            if (_matrix[j, i] == Inner)
+        //            {
+        //                _matrix[j, i] = InnerSymbolAtCurrentSpin;
+        //            }
+        //        }
+        //    }
+        //}
 
         public void RealizeMultiplierMatrix()
         {
@@ -253,7 +259,8 @@ namespace DevilWest
 
         public void ChooseCurrentFSReelSet()
         {
-            CurrentFSReels = TableWeightsSelector.GetRandomObjectFromTableWithWeights(FSReelsWeights, Rand);
+            // CurrentFSReels = TableWeightsSelector.GetRandomObjectFromTableWithWeights(FSReelsWeights, Rand);
+            CurrentFSReels = FSReelsSets[0];
         }
 
         public void GenerateNewMatrix(Dictionary<int, List<Symbol>> reelSet)

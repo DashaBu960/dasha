@@ -430,6 +430,10 @@ namespace DevilWest
             ShowAvgFSCountPerFSTrigger();
             ShowAvgWildsAmountInTheEndOfFSRound();
             Console.WriteLine();
+            ShowAvgFSWinPerChosenSymbol();
+            Console.WriteLine();
+            ShowExpandingSymbolsRTPs();
+            Console.WriteLine();
             Console.WriteLine();
             ShowStdDev();
             ShowMaxWin();

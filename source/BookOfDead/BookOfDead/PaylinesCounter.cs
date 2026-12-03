@@ -15,6 +15,12 @@ namespace DevilWest
 {
     public class PaylinesCounter
     {
+        // Режим расчёта линии, которая начинается с Tomb (вайлд):
+        // true  - линия считается только как цепочка Tomb подряд и платит по строке Men
+        //         (в эталоне линейная выплата Book совпадает с Man: 10 / 100 / 1000 / 5000);
+        // false - Tomb в начале заменяет любой символ, берётся самый дорогой вариант.
+        public static bool WildFirstPaysOnlyOwnChain = false;
+
         public int GetPaylinesWins(Symbol[,] matrix, int[,] multiplierMatrix)
         {
             int paylinesTotalWin = 0;
@@ -26,7 +32,7 @@ namespace DevilWest
                 substituteSymbolAmount = 0;
                 symbolWin = 0;
                 winSymbol = GetWinSymbolOfPayline(payline, matrix);
-                if (winSymbol != Tomb)
+                if (winSymbol != Tomb || WildFirstPaysOnlyOwnChain)
                     symbolWin = GetSymbolWin(payline, matrix, winSymbol, out substituteSymbolAmount);
                 if (symbolWin != 0)
                 {
@@ -49,7 +55,7 @@ namespace DevilWest
                 substituteSymbolAmount = 0;
                 symbolWin = 0;
                 winSymbol = GetWinSymbolOfPayline(payline, matrix);
-                if (winSymbol != Tomb)
+                if (winSymbol != Tomb || WildFirstPaysOnlyOwnChain)
                     symbolWin = GetSymbolWin(payline, matrix, winSymbol, out substituteSymbolAmount);
                 if (symbolWin != 0)
                 {
@@ -71,7 +77,7 @@ namespace DevilWest
         private Symbol GetWinSymbolOfPayline(List<int> payline, Symbol[,] matrix)
         {
             Symbol firstSymbol = matrix[payline[0], 0];
-            if (firstSymbol != Tomb)
+            if (firstSymbol != Tomb || WildFirstPaysOnlyOwnChain)
                 return firstSymbol;
 
             Symbol bestSymbol = Tomb;
@@ -106,7 +112,9 @@ namespace DevilWest
             }
             if (symbolAmount < 2)
                 return 0;
-            return PayTable[symbol][symbolAmount - 1];
+            // строка Tomb в пейтейбле - это скаттер; линейная выплата Tomb (Book в эталоне) равна выплате Men
+            Symbol payRowSymbol = symbol == Tomb ? Men : symbol;
+            return PayTable[payRowSymbol][symbolAmount - 1];
         }
 
         private int GetTotalMultiplierOfPayline(List<int> payline, int[,] multiplierMatrix, int substituteSymbolsAmount)

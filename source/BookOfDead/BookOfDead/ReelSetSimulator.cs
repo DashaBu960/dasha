@@ -221,6 +221,10 @@ namespace DevilWest  // Пространство имён проекта
             ShowAvgFSCountPerFSTrigger();
             ShowAvgWildsAmountInTheEndOfFSRound();
             Console.WriteLine();
+            ShowAvgFSWinPerChosenSymbol();
+            Console.WriteLine();
+            ShowExpandingSymbolsRTPs();
+            Console.WriteLine();
             Console.WriteLine();
             ShowStdDev();
             ShowMaxWin();
